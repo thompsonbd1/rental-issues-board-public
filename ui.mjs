@@ -6,6 +6,7 @@ import {
   board,
   fields,
   causes,
+  causeHints,
   stateLabels,
   aiOutcomes,
   setRule,
@@ -1154,7 +1155,115 @@ function firstVisit() {
     '<p class="storage-note">'+(local ?
       "Your work stays in this browser profile. Use a regular window on a private computer. Download a backup before moving this file or clearing browser data." :
       appInfo?.hosted ? "This is a private hosted workspace. Your team can see every home and guest report you add." :
-      "This app saves your work on the computer running the board. You can connect services later in Settings.")+'</p>';
+      "This app saves your work on the computer running the board. You can connect services later in Settings.")+
+      ' New here? '+btn("guide","Read the host guide","link")+'</p>';
+}
+function guideView(db) {
+  const p = profileOf(db);
+  const L = labelsOf(db);
+  const customCats = p.categories.filter(c => !Object.hasOwn(causeHints, c.name));
+  const categoryExamples = {
+    "Uncategorized": { ex: "A guest texted \"something smells weird\" and you haven't checked yet.", next: "Pick the real category once you know what caused it." },
+    "Communication": { ex: "Guests couldn't find the Wi-Fi password because we never sent it before check-in.", next: "Add it to your welcome message or pre-arrival flow." },
+    "Guidebook overlooked": { ex: "Guest asked how to turn on the hot tub even though the instructions were sent and posted.", next: "Make the step easier to spot or shorten the note." },
+    "Preventable": { ex: "Dishwasher wasn't emptied, air filter was clogged, or a loose handle we already noticed.", next: "Add it to your cleaner checklist or maintenance schedule." },
+    "Unpreventable": { ex: "Storm knocked out power, AC compressor failed suddenly, or noisy neighbor.", next: "Handle the guest quickly; track for warranty or owner notes." },
+    "Guest caused": { ex: "Guest broke a wine rack, flushed something wrong, or forced the keypad.", next: "Take photos and consider a damage claim or deposit note." },
+    "False alarm": { ex: "Guest thought the stove was broken, but it just needed the burner dial pushed in.", next: "Dismiss cleanly so it doesn't skew your real repair counts." },
+  };
+  const stageRows = [
+    [L.new, "Just reported. Nobody has started working on it yet.", "Example: A guest reports a dripping bathroom sink."],
+    [L.working, "Someone owns it and is actively handling it.", "Example: Your handyman is on the way to check the water heater."],
+    [L.waiting, "Paused until someone else moves.", "Example: Waiting on a replacement keypad part, a vendor quote, or the guest's reply."],
+    ["Looks resolved", "Your AI or team thinks it's fixed, waiting for you to double-check.", "Example: Cleaner sent a photo; you confirm before moving it to Resolved."],
+    ["All closed", "Finished records kept on your timeline for future stays.", "Includes Resolved, Closed (unconfirmed), and Not an issue."],
+  ];
+  const priorityRows = [
+    ["critical", "Critical", "Safety, habitability, or guest can't stay/get in.", "Gas smell, locked out at midnight, no heat or AC in extreme weather."],
+    ["high", "Urgent", "Major stay impact. Handle right away.", "No hot water, Wi-Fi down for a remote worker, leaking pipe."],
+    ["normal", "Normal", "Real problem, but the stay is fine for now.", "Loose cabinet handle, slow sink drain, noisy patio chair."],
+    ["low", "Low", "Small touch-up or future improvement.", "Scuffed baseboard, spare lamp bulb, minor squeaky door."],
+  ];
+  const outcomeRows = [
+    ["Resolved", "The fix is confirmed — only these count on the Resolved tile.", "You tested the door lock or saw photo proof of the repair."],
+    ["Closed, unconfirmed", "Closed out without solid proof it was actually fixed.", "Guest checked out and stopped replying before anyone re-checked the Wi-Fi."],
+    ["Not an issue", "Tracked for visibility, but nothing needed repair.", "Question about early check-in or a false alarm."],
+  ];
+  return '<div class="guide">' +
+    '<section class="guide-hero"><h1>Host Guide &amp; Definitions</h1>' +
+    '<p>Everything you need to run this board for your rental properties — in plain English, with real home examples. You can customize column names, categories, and timers anytime in <b>Settings → Workflow</b>.</p>' +
+    '<div class="flex">' +
+    (db.homes.length ? btn("board","Go to my board","cta") + btn("capture","Capture an issue") : btn("setup","Add my first home","cta") + btn("switch","Explore sample")) +
+    '</div>' +
+    '<div class="guide-jumps" role="navigation" aria-label="Guide sections">' +
+    '<a href="#g-start">5-minute start</a><a href="#g-stages">Columns</a><a href="#g-types">Issue types</a><a href="#g-priority">Priorities</a><a href="#g-waiting">Waiting &amp; closing</a><a href="#g-links">Repeats &amp; links</a><a href="#g-hospitable">Hospitable &amp; AI</a>' +
+    '</div></section>' +
+
+    '<section class="guide-section" id="g-start"><h2>5-minute start (how you actually use it)</h2>' +
+    '<p>Think of the board as your property’s repair memory: every issue stays tied to the home and stay where it happened.</p>' +
+    '<ol class="guide-steps">' +
+    '<li><div><b>Add your property</b><small>Click <b>Add a home</b> (or run a read-only import from Hospitable). Each home keeps its own time zone, check-back timer, and repair history.</small></div></li>' +
+    '<li><div><b>Capture a real issue</b><small>Click <b>Capture issue</b> when a guest, cleaner, or co-host flags something. Give it a short, reusable title like <i>Hot water</i> or <i>Entry keypad</i> so future repeats attach to the same history.</small></div></li>' +
+    '<li><div><b>Pick a type, priority, and owner</b><small>Choose the category that explains <i>why</i> it happened, set how urgent it is, and assign a person or team (like Maintenance, Housekeeping, or you).</small></div></li>' +
+    '<li><div><b>Work it across the board</b><small>Move cards from <b>'+esc(L.new)+'</b> → <b>'+esc(L.working)+'</b> → <b>'+esc(L.waiting)+'</b>. Set a <b>Follow up</b> time so anything overdue jumps to the top of <b>Today</b>.</small></div></li>' +
+    '<li><div><b>Verify before closing</b><small>Only pick <b>Resolved</b> once you actually know it’s fixed. Leave a quick note on how to prevent it next stay — that note shows up automatically if it ever happens again.</small></div></li>' +
+    '<li><div><b>Save a backup</b><small>On the portable HTML file, keep it in one permanent folder and occasionally click <b>Backup &amp; restore → Download backup</b> to keep a safe copy on your computer or cloud drive.</small></div></li>' +
+    '</ol></section>' +
+
+    '<section class="guide-section" id="g-stages"><h2>How the board columns work</h2>' +
+    '<p>Labels below match your board right now. Every open issue lives in one of three active stages.</p>' +
+    '<div class="guide-grid">' + stageRows.map(([name, desc, ex]) =>
+      '<article class="guide-card"><h3>'+esc(name)+'</h3><p>'+esc(desc)+'</p><p class="guide-ex">'+esc(ex)+'</p></article>'
+    ).join("") + '</div></section>' +
+
+    '<section class="guide-section" id="g-types"><h2>What type of issue is it? (Categories)</h2>' +
+    '<p>Categories answer <b>why</b> the problem happened so you can stop repeat fires across turnovers — not just track tickets.</p>' +
+    '<div class="guide-rule"><b>Quick rule of thumb:</b> Ask, <i>“Had we already told the guest?”</i><br><b>No</b> → <b>Communication</b> (fix your message or guidebook). &nbsp;·&nbsp; <b>Yes</b> → <b>Guidebook overlooked</b> (make it clearer or easier to find).</div>' +
+    '<div class="guide-grid">' + causes.map(name => {
+      const info = categoryExamples[name];
+      return '<article class="guide-card"><h3>'+esc(name)+'</h3><p>'+esc(causeHints[name])+'</p>' +
+        '<p class="guide-ex"><b>Example:</b> '+esc(info.ex)+'<br><b>Next step:</b> '+esc(info.next)+'</p></article>';
+    }).join("") + '</div>' +
+    (customCats.length ? '<div class="guide-rule" style="margin-top:14px;background:#f4f7f4;border-color:#d4dfd5;color:#243528"><b>Your active workflow categories:</b> ' +
+      customCats.map(c => esc(c.name) + (c.owner ? ' → '+esc(c.owner) : '') + (c.minutes ? ' ('+c.minutes+' min check)' : '')).join(' · ') +
+      '. Edit anytime in <b>Settings → Workflow</b>.</div>' :
+      '<p style="margin-top:12px;margin-bottom:0;font-size:13px;color:#5c585f">Tip: Starter presets (Solo, Co-host, Team) also use <b>Maintenance</b>, <b>Turnover</b>, and <b>Guest question</b> with built-in check-back timers. You can rename or add categories anytime in <b>Settings → Workflow</b>.</p>') +
+    '</section>' +
+
+    '<section class="guide-section" id="g-priority"><h2>Priority levels</h2>' +
+    '<p>Priorities sort your <b>Today</b> queue so guest-impacting issues always rise above small touch-ups.</p>' +
+    '<div class="guide-grid">' + priorityRows.map(([cls, name, desc, ex]) =>
+      '<article class="guide-card"><h3><span class="guide-tag '+cls+'">'+esc(name)+'</span></h3><p>'+esc(desc)+'</p><p class="guide-ex"><b>Example:</b> '+esc(ex)+'</p></article>'
+    ).join("") + '</div></section>' +
+
+    '<section class="guide-section" id="g-waiting"><h2>Waiting reasons &amp; closing outcomes</h2>' +
+    '<div class="guide-two">' +
+    '<article class="guide-card"><h3>Waiting reasons (currently on your board)</h3><p>When a card moves to <b>'+esc(L.waiting)+'</b>, pick what’s holding it up so your next morning check knows who to nudge:</p>' +
+    '<p>'+((p.waits.length ? p.waits : ["Vendor","Guest","Parts"]).map(w => '<span class="guide-tag">'+esc(w)+'</span>').join(" "))+'</p>' +
+    '<p class="guide-ex">Add or edit waiting reasons in <b>Settings → Workflow</b>.</p></article>' +
+    '<article class="guide-card"><h3>Why closing has 3 options</h3><p>Picking the honest outcome keeps your property health accurate:</p>' +
+    '<ul class="guide-list">'+outcomeRows.map(([n,d,e]) => '<li><b>'+esc(n)+':</b> '+esc(d)+' <i>('+esc(e)+')</i></li>').join("")+'</ul></article>' +
+    '</div></section>' +
+
+    '<section class="guide-section" id="g-links"><h2>Recurring issues &amp; linked cards</h2>' +
+    '<p>Real rental problems repeat. The board is built to keep that memory instead of starting fresh every stay.</p>' +
+    '<ul class="guide-list">' +
+    '<li><b>Same title = automatic reopen:</b> Reporting <i>Hot water</i> at the same home reopens the earlier card so you immediately see past notes, dates, and fixes.</li>' +
+    '<li><b>Select issues → Link issues:</b> Connect related cards without losing either record — mark them as a <b>duplicate</b> (same incident), a <b>repeat</b> (happened again later or at another home), or <b>related</b> (may share a cause).</li>' +
+    '<li><b>Hold for review:</b> Pauses AI changes on an issue and holds its drafts until a person checks it.</li>' +
+    '</ul></section>' +
+
+    '<section class="guide-section" id="g-hospitable"><h2>How Hospitable &amp; AI fit in</h2>' +
+    '<div class="guide-two">' +
+    '<article class="guide-card"><h3>Built for Hospitable hosts (read-only)</h3>' +
+    '<p><b>Portable HTML file:</b> Run a one-time home import using your Hospitable API token. The token is never saved in storage or backups.</p>' +
+    '<p><b>Mac app &amp; self-hosted server:</b> Checks reservations, guest messages, and reviews every 15 minutes. Possible problems land under <b>From guests</b> — nothing goes on your board until you click <b>Add to board</b> or <b>Not an issue</b>.</p></article>' +
+    '<article class="guide-card"><h3>Optional AI &amp; AI learning</h3>' +
+    '<p>You don’t need AI to use the board. On the Mac app or self-hosted server, you can connect Claude, Codex, Grok Build, OpenAI, Gemini, or local Ollama.</p>' +
+    '<p>Your category corrections, dismissed guest alerts, reopened fixes, and advice collect under <b>AI learning</b> so your AI gets sharper over time. It can flag <b>Looks resolved</b> and draft updates — it <b>never</b> closes an issue or sends a guest message without you.</p></article>' +
+    '</div>' +
+    '<div class="guide-rule" style="margin-top:14px;margin-bottom:0"><b>Safety reminders:</b> Never paste door codes, Wi-Fi passwords, or API tokens into issue notes. Use <b>View sample</b> anytime to practice safely with fictional homes.</div>' +
+    '</section></div>';
 }
 function firstRepair(db) {
   return !sampleMode && !restored && db.homes.length>0 && !db.events.length && account()?.role!=="viewer";
@@ -2380,7 +2489,7 @@ function render() {
       : "View sample";
   document.body.classList.toggle("wide", view === "board");
   document.body.classList.toggle("first-repair", view==="today" && firstRepair(db));
-  document.body.classList.toggle("starting", !restored && !db.homes.length && view!=="settings");
+  document.body.classList.toggle("starting", !restored && !db.homes.length && view!=="settings" && view!=="guide");
   $("nav [data-a=capture]").disabled = !db.homes.length;
   document
     .querySelectorAll("nav button[data-a]")
@@ -2388,10 +2497,11 @@ function render() {
       b.setAttribute("aria-current", b.dataset.a === view || (b.dataset.a === "board" && view === "detail")),
     );
   let html = "";
-  if (!db.homes.length && view !== "settings") html = firstVisit();
+  if (!db.homes.length && view !== "settings" && view !== "guide") html = firstVisit();
   else if (view === "today") html = todayView(db);
   else if (view === "board") html = boardView(db);
   else if (view === "detail") html = detailView();
+  else if (view === "guide") html = guideView(db);
   else if (view === "settings") html = settingsView(db);
   if (restored) {
     const homes = db.homes.length, issues = attention(db,true).length;
@@ -2425,7 +2535,7 @@ function render() {
     if (role!=="admin") {
       for (const b of document.querySelectorAll("[data-a]")) {
         if (["settings","backup","setupFile","health","ai","hospitable","setup","home","syncNow"].includes(b.dataset.a)) b.hidden = true;
-        if (role==="viewer" && !["today","board","detail","expand","filters","clear","removeFilter","dates","layout","urgent","overdue","archive","tab","jump","tile","house","guests","moreSignals","copyDraft","switch","logout","dismissError"].includes(b.dataset.a)) b.hidden = true;
+        if (role==="viewer" && !["today","board","guide","detail","expand","filters","clear","removeFilter","dates","layout","urgent","overdue","archive","tab","jump","tile","house","guests","moreSignals","copyDraft","switch","logout","dismissError"].includes(b.dataset.a)) b.hidden = true;
       }
       if (role==="viewer") {
         document.querySelectorAll("[draggable]").forEach(el=>el.draggable=false);
@@ -3188,7 +3298,7 @@ document.addEventListener("click", (e) => {
     await call("/delivery-status","POST",{home:b.dataset.home,id:b.dataset.id});
     await loadDelivery();
   });
-  if (["today", "board", "settings"].includes(a)) {
+  if (["today", "board", "guide", "settings"].includes(a)) {
     if (a === "board" && view !== "detail") tab = "active";
     section = "";
     go(a);
@@ -3516,6 +3626,7 @@ document.addEventListener("click", (e) => {
 if(account()?.role==="admin")await updateTeam().catch(()=>{});
 if (!local) await loadDelivery().catch(()=>{});
 if (local && location.hash === "#practice") history.replaceState(null, "", location.href.split("#")[0]);
+if (location.hash === "#guide") view = "guide";
 render();
 $("header").hidden = $("footer").hidden = false;
 scheduledCheck();

@@ -2,6 +2,13 @@
 
 All notable changes to **Rental Issues Board** are documented here. This project follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 
+## [0.15.2] — 2026-12-26
+
+- Add a plain-English **Guide** tab right inside the board (works offline, on desktop and mobile, on the blank welcome screen, for read-only viewers, and via `#guide`).
+- Dynamically display each board's own column names, waiting reasons, and custom workflow categories inside the Guide.
+- Explain all 7 default issue categories with real property examples, next steps, and the *"Had we already told the guest?"* rule of thumb — plus priorities, closing outcomes, repeats & links, read-only Hospitable sync, optional AI learning, and safety reminders.
+- Add standalone `GUIDE.md` and link it from `README.md`, `Start Here.html`, and the release archives.
+
 ## [0.15.1] — 2026-12-25
 
 - Forget one-time Hospitable import credentials immediately in the portable board instead of saving them in browser storage or backups.
