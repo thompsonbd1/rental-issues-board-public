@@ -1298,7 +1298,7 @@
         dialog:has(#stayPick) #submit { display:block; width:100%; text-align:center; position:sticky; bottom:0; box-shadow:0 0 0 10px white; }
       }
       .first-repair nav .capture { display:none; }
-      .starting nav button:not([data-a=settings]), .starting footer [data-a=backup] { display:none; }
+      .starting nav button:not([data-a=settings]):not([data-a=guide]), .starting footer [data-a=backup] { display:none; }
       .starting nav { display:flex; width:auto; }
       .intro { margin:24px 0 16px; grid-template-columns:1fr 34%; }
       .intro h1 { margin:0; font-size:clamp(26px,4vw,38px); letter-spacing:-.035em; line-height:1.15; }
@@ -1331,6 +1331,39 @@
       .update-panel button { background:white; }
       .weekly { display:flex; align-items:center; gap:10px; min-height:44px; }
       .weekly input { width:20px; height:20px; margin:0; flex:none; }
+      .guide { max-width:920px; display:grid; gap:18px; }
+      .guide-hero { padding:24px 26px; border-radius:20px; border:1px solid #dededb; background:#f8f7f3; }
+      .guide-hero h1 { margin:0 0 8px; }
+      .guide-hero p { margin:0 0 14px; max-width:65ch; color:#454246; }
+      .guide-jumps { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+      .guide-jumps a { font-size:13px; font-weight:600; color:var(--ink); text-decoration:none; padding:6px 12px; border-radius:999px; background:white; border:1px solid #d9d6d0; }
+      .guide-jumps a:hover { border-color:var(--ink); }
+      .guide-section { scroll-margin-top:20px; padding:22px 24px; border-radius:18px; border:1px solid #e3e0dc; background:white; }
+      .guide-section h2 { margin:0 0 6px; font-size:20px; letter-spacing:-.02em; }
+      .guide-section > p { margin:0 0 14px; color:#52525b; max-width:68ch; }
+      .guide-steps { list-style:none; padding:0; margin:0; display:grid; gap:10px; counter-reset:gstep; }
+      .guide-steps li { counter-increment:gstep; display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; align-items:start; padding:12px 14px; border-radius:14px; background:#faf9f6; border:1px solid #eceae4; }
+      .guide-steps li::before { content:counter(gstep); width:28px; height:28px; border-radius:999px; display:grid; place-items:center; background:var(--brand,#b91c45); color:var(--on-brand,white); font-weight:700; font-size:14px; }
+      .guide-steps div > b { display:block; margin-bottom:2px; }
+      .guide-steps small { font-size:14px; color:#52525b; display:block; line-height:1.45; }
+      .guide-steps small b { display:inline; color:#272528; }
+      .guide-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+      .guide-card { padding:14px 16px; border-radius:14px; border:1px solid #e6e3de; background:#fcfcfa; }
+      .guide-card h3 { margin:0 0 6px; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .guide-card p { margin:0 0 6px; font-size:14px; color:#3d3a3f; line-height:1.45; }
+      .guide-card p:last-child { margin-bottom:0; }
+      .guide-ex { font-size:13px; color:#5c585f; border-top:1px solid #eceae4; padding-top:8px; margin-top:8px; }
+      .guide-rule { margin:0 0 14px; padding:12px 16px; border-radius:12px; background:#fff4dc; border:1px solid #f0dfb4; font-size:14px; color:#4f3b10; line-height:1.5; }
+      .guide-tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#eceae4; color:#2f2d31; }
+      .guide-tag.critical { background:#9e1937; color:white; }
+      .guide-tag.high { background:#ffe4e6; color:#9f1239; }
+      .guide-tag.normal { background:#e8eef6; color:#1f4369; }
+      .guide-tag.low { background:#eef0ec; color:#424d40; }
+      .guide-list { margin:0; padding-left:20px; display:grid; gap:8px; font-size:14px; color:#3d3a3f; line-height:1.5; }
+      .guide-two { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+      @media (max-width:570px) {
+        .guide-hero,.guide-section { padding:16px; border-radius:14px; }
+      }
     </style>
   </head>
   <body>
@@ -1341,6 +1374,7 @@
       <nav>
         <button data-a="today">Today</button
         ><button data-a="board">Board</button
+        ><button data-a="guide">Guide</button
         ><button data-a="settings">Settings</button
         ><button data-a="switch" class="pill" id="mode"></button
         ><button data-a="capture" class="cta capture">Capture issue</button>

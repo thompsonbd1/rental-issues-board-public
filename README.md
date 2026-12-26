@@ -1,12 +1,12 @@
 # Rental Issues Board
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-37453b.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.15.1-ebe5d3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.15.2-ebe5d3.svg)](CHANGELOG.md)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-66806d.svg)](https://nodejs.org/)
 
 An open-source, MIT-licensed maintenance tracker for vacation rental hosts. Every open issue across your homes sits on one simple board — no coding, no account, and no monthly fee required.
 
-[MIT license](LICENSE) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Releasing](RELEASING.md) · [Workflows](docs/workflows.md) · [Walkthrough](TRIAL.md)
+[MIT license](LICENSE) · [Host guide & definitions](GUIDE.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Releasing](RELEASING.md) · [Workflows](docs/workflows.md) · [Walkthrough](TRIAL.md)
 
 ![The board: six summary tiles, filters, and Needs action, In progress and Waiting columns.](board.png)
 
@@ -14,7 +14,7 @@ An open-source, MIT-licensed maintenance tracker for vacation rental hosts. Ever
 
 1. **Download the free board:** Grab **`Rental-Issues-Board.html`** from the latest release (or unzip **`Rental-Issues-Board-Starter-<version>.zip`** and open **`Start Here.html`**).
 2. **Save it in a regular folder:** Put the file somewhere you won't accidentally delete it, such as *Documents → Rental Issues Board*.
-3. **Open it in desktop Chrome:** Double-click the file, click **Add a home**, and log your first repair. Your data stays private on your own computer.
+3. **Open it in desktop Chrome:** Double-click the file, click **Add a home**, and log your first repair. Click **Guide** in the top bar anytime for a plain-English walkthrough and definitions (also in [GUIDE.md](GUIDE.md)). Your data stays private on your own computer.
 4. **Save a backup once in a while:** Click **Settings → Backup & restore → Download backup** so you always have a safe copy before switching computers or updating.
 
 > **Not a software person? That's it.** You can ignore Git, Node.js, and the technical sections below unless you want the Mac app with automatic backups, Hospitable message checks, or AI drafts.
