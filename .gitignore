@@ -1,0 +1,4 @@
+Issues Board.html
+dist-release/
+.DS_Store
+*.sqlite*

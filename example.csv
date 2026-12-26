@@ -1,0 +1,3 @@
+property,id,kind,time,item,note,coverage
+Juniper House,repair-1,closed,2026-05-10T09:40:00-05:00,Hot water,Technician verified water temperature,complete
+Juniper House,report-2,report,2026-05-10T10:12:00-05:00,Hot water,The shower is cold again,complete
